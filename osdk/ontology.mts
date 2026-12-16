@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-open-jpn-mynumber under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,23 @@ export const objConsentGate = defineObject({
   apiName: "ConsentGate",
   displayName: "Consent Gate",
   pluralDisplayName: "Consent Gates",
-  description: "A consent authorization record that must exist before any personal data moves across a platform boundary, modelled from the Myna Portal API consent specification.",
+  description: "A governed consent boundary that mediates access to My Number platform data between requesting and holding agencies.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    consentId: str(),
-    requesterOrgId: str(),
-    purposeCode: str(),
-    isGranted: bool(),
-    grantedAt: ts(),
-    expiresAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    gateStatus: str(),
+    consentScope: str(),
+    validFrom: ts(),
+    validUntil: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,45 +154,23 @@ export const objIdentityProofingRecord = defineObject({
   apiName: "IdentityProofingRecord",
   displayName: "Identity Proofing Record",
   pluralDisplayName: "Identity Proofing Records",
-  description: "An identity verification record produced by the identity-proofing BPMN process, tracking the level and method of proofing performed.",
+  description: "A record tracking the identity verification lifecycle for a subject against the Local Authentication Platform.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    proofingId: str(),
     proofingMethod: str(),
-    proofingLevel: int(),
+    assuranceLevel: int(),
     isVerified: bool(),
-    verifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDisclosureReview = defineObject({
-  apiName: "DisclosureReview",
-  displayName: "Disclosure Review",
-  pluralDisplayName: "Disclosure Reviews",
-  description: "A review record for an information disclosure request, governed by the disclosure-risk DMN decision table.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    reviewId: str(),
-    riskScore: dbl(),
-    decisionOutcome: str(),
-    reviewedAt: ts(),
-    isEscalated: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    proofingTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -157,22 +180,51 @@ export const objInteragencyRequest = defineObject({
   apiName: "InteragencyRequest",
   displayName: "Interagency Information Request",
   pluralDisplayName: "Interagency Information Requests",
-  description: "An information request between government agencies, modelled from the interagency-information-request BPMN process.",
+  description: "A formal request between government agencies for information provision under the My Number platform boundary.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    requestId: str(),
-    sourceAgencyCode: str(),
-    targetAgencyCode: str(),
-    dataCategory: str(),
+    requestingAgencyCode: str(),
+    holdingAgencyCode: str(),
+    informationCategory: str(),
+    requestStatus: str(),
     submittedAt: ts(),
-    isFulfilled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objDisclosureReview = defineObject({
+  apiName: "DisclosureReview",
+  displayName: "Disclosure Review",
+  pluralDisplayName: "Disclosure Reviews",
+  description: "A review record evaluating whether a disclosure request satisfies risk and legal criteria under the DMN decision table.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    reviewOutcome: str(),
+    riskScore: dbl(),
+    reviewerRole: str(),
+    reviewedAt: ts(),
+    isEscalated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -182,21 +234,23 @@ export const objAuditTrailEntry = defineObject({
   apiName: "AuditTrailEntry",
   displayName: "Audit Trail Entry",
   pluralDisplayName: "Audit Trail Entrys",
-  description: "An immutable audit log entry recording a state transition or data access event, required by the platform boundary specification.",
+  description: "An immutable audit log entry recording state transitions and access events across the My Number platform boundary.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    entryId: str(),
+    eventType: str(),
     actorId: str(),
-    actionCode: str(),
     occurredAt: ts(),
-    isTamperEvident: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    payloadDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -206,38 +260,41 @@ export const objNonresidentAddressRecord = defineObject({
   apiName: "NonresidentAddressRecord",
   displayName: "Nonresident Address Record",
   pluralDisplayName: "Nonresident Address Records",
-  description: "A record tracking nonresident address declarations, modelled from the nonresident-address BPMN process.",
+  description: "A record tracking address declarations for nonresident individuals under the My Number platform boundary.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    addressRecordId: str(),
-    prefectureCode: str(),
-    isNonresident: bool(),
+    declaredAddress: str(),
+    isCurrent: bool(),
     declaredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    municipalityCode: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkConsentGateAuthorizesDisclosure = defineLink({
-  apiName: "consentGateAuthorizesDisclosure",
+export const linkConsentGateAuthorizesRequest = defineLink({
+  apiName: "consentGateAuthorizesRequest",
   one: {
     object: objConsentGate,
     metadata: {
-      apiName: "authorizedReviews",
-      displayName: "authorizedReviews",
-      pluralDisplayName: "authorizedReviews",
+      apiName: "authorizedRequests",
+      displayName: "authorizedRequests",
+      pluralDisplayName: "authorizedRequests",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDisclosureReview,
+    object: objInteragencyRequest,
     metadata: {
       apiName: "authorizingGate",
       displayName: "authorizingGate",
@@ -248,109 +305,155 @@ export const linkConsentGateAuthorizesDisclosure = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkIdentityProofingEnablesRequest = defineLink({
-  apiName: "identityProofingEnablesRequest",
+export const linkIdentityProofingSupportsRequest = defineLink({
+  apiName: "identityProofingSupportsRequest",
   one: {
     object: objIdentityProofingRecord,
     metadata: {
-      apiName: "enabledRequests",
-      displayName: "enabledRequests",
-      pluralDisplayName: "enabledRequests",
+      apiName: "supportedRequests",
+      displayName: "supportedRequests",
+      pluralDisplayName: "supportedRequests",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objInteragencyRequest,
     metadata: {
-      apiName: "enablingProofing",
-      displayName: "enablingProofing",
-      pluralDisplayName: "enablingProofing",
+      apiName: "supportingProofing",
+      displayName: "supportingProofing",
+      pluralDisplayName: "supportingProofing",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkDisclosureReviewGeneratesAudit = defineLink({
-  apiName: "disclosureReviewGeneratesAudit",
+export const linkDisclosureReviewEvaluatesRequest = defineLink({
+  apiName: "disclosureReviewEvaluatesRequest",
   one: {
     object: objDisclosureReview,
     metadata: {
-      apiName: "generatedAuditEntries",
-      displayName: "generatedAuditEntries",
-      pluralDisplayName: "generatedAuditEntries",
+      apiName: "evaluatedRequests",
+      displayName: "evaluatedRequests",
+      pluralDisplayName: "evaluatedRequests",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAuditTrailEntry,
-    metadata: {
-      apiName: "generatingReview",
-      displayName: "generatingReview",
-      pluralDisplayName: "generatingReview",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkInteragencyRequestTriggersAudit = defineLink({
-  apiName: "interagencyRequestTriggersAudit",
-  one: {
     object: objInteragencyRequest,
     metadata: {
-      apiName: "triggeredAuditEntries",
-      displayName: "triggeredAuditEntries",
-      pluralDisplayName: "triggeredAuditEntries",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAuditTrailEntry,
-    metadata: {
-      apiName: "triggeringRequest",
-      displayName: "triggeringRequest",
-      pluralDisplayName: "triggeringRequest",
+      apiName: "evaluatingReview",
+      displayName: "evaluatingReview",
+      pluralDisplayName: "evaluatingReview",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkNonresidentAddressInfluencesDisclosure = defineLink({
-  apiName: "nonresidentAddressInfluencesDisclosure",
+export const linkAuditTrailCoversConsentGate = defineLink({
+  apiName: "auditTrailCoversConsentGate",
+  one: {
+    object: objAuditTrailEntry,
+    metadata: {
+      apiName: "coveredGates",
+      displayName: "coveredGates",
+      pluralDisplayName: "coveredGates",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objConsentGate,
+    metadata: {
+      apiName: "coveringEntry",
+      displayName: "coveringEntry",
+      pluralDisplayName: "coveringEntry",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkNonresidentAddressLinkedToIdentity = defineLink({
+  apiName: "nonresidentAddressLinkedToIdentity",
   one: {
     object: objNonresidentAddressRecord,
     metadata: {
-      apiName: "influencedReviews",
-      displayName: "influencedReviews",
-      pluralDisplayName: "influencedReviews",
+      apiName: "linkedIdentityRecords",
+      displayName: "linkedIdentityRecords",
+      pluralDisplayName: "linkedIdentityRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDisclosureReview,
+    object: objIdentityProofingRecord,
     metadata: {
-      apiName: "influencingAddressRecord",
-      displayName: "influencingAddressRecord",
-      pluralDisplayName: "influencingAddressRecord",
+      apiName: "linkedAddressRecord",
+      displayName: "linkedAddressRecord",
+      pluralDisplayName: "linkedAddressRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "mynumberPlatformBoundaryToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "mynumberPlatformBoundaryGovernedRecords",
+      displayName: "mynumberPlatformBoundaryGovernedRecords",
+      pluralDisplayName: "mynumberPlatformBoundaryGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objConsentGate,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "mynumberPlatformBoundaryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "mynumberPlatformBoundaryDomainItems",
+      displayName: "mynumberPlatformBoundaryDomainItems",
+      pluralDisplayName: "mynumberPlatformBoundaryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objConsentGate,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionGrantConsentGate = defineCreateObjectAction({
   objectType: objConsentGate,
   apiName: "grant-consent-gate",
   displayName: "Grant Consent Gate",
-  description: "Records an affirmative consent grant, setting isGranted to true and stamping grantedAt.",
+  description: "Activates a consent gate, transitioning it from DRAFT to ACTIVE state and recording the egress posture.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    consentId: reqStr(),
-    requesterOrgId: reqStr(),
-    purposeCode: reqStr(),
+    gateStatus: reqStr(),
+    consentScope: reqStr(),
+    validFrom: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -363,13 +466,13 @@ export const actionRevokeConsentGate = defineCreateObjectAction({
   objectType: objConsentGate,
   apiName: "revoke-consent-gate",
   displayName: "Revoke Consent Gate",
-  description: "Revokes an active consent gate, setting isGranted to false and logging the revocation.",
+  description: "Revokes an active consent gate, setting its status to REVOKED and blocking further data access.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    consentId: reqStr(),
-    requesterOrgId: reqStr(),
-    purposeCode: reqStr(),
+    gateStatus: reqStr(),
+    consentScope: reqStr(),
+    validFrom: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -382,13 +485,13 @@ export const actionCompleteIdentityProofing = defineCreateObjectAction({
   objectType: objIdentityProofingRecord,
   apiName: "complete-identity-proofing",
   displayName: "Complete Identity Proofing",
-  description: "Marks an identity proofing record as verified and stamps verifiedAt.",
+  description: "Marks an identity proofing record as verified, computing the validation digest and setting the assurance level.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    proofingId: reqStr(),
     proofingMethod: reqStr(),
-    proofingLevel: reqInt(),
+    assuranceLevel: reqInt(),
+    isVerified: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -401,13 +504,13 @@ export const actionSubmitDisclosureReview = defineCreateObjectAction({
   objectType: objDisclosureReview,
   apiName: "submit-disclosure-review",
   displayName: "Submit Disclosure Review",
-  description: "Initiates a disclosure review by computing the risk score via the DMN decision table and recording the decision outcome.",
+  description: "Submits a disclosure review for evaluation against the DMN decision table, computing the risk score.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    reviewId: reqStr(),
+    reviewOutcome: reqStr(),
     riskScore: reqDbl(),
-    decisionOutcome: reqStr(),
+    reviewerRole: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -420,13 +523,13 @@ export const actionFulfillInteragencyRequest = defineCreateObjectAction({
   objectType: objInteragencyRequest,
   apiName: "fulfill-interagency-request",
   displayName: "Fulfill Interagency Request",
-  description: "Marks an interagency information request as fulfilled and records the fulfillment timestamp.",
+  description: "Transitions an interagency request from UNDER_REVIEW to FULFILLED, contingent on consent and proofing gates.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    requestId: reqStr(),
-    sourceAgencyCode: reqStr(),
-    targetAgencyCode: reqStr(),
+    requestingAgencyCode: reqStr(),
+    holdingAgencyCode: reqStr(),
+    informationCategory: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -439,13 +542,13 @@ export const actionDeclareNonresidentAddress = defineCreateObjectAction({
   objectType: objNonresidentAddressRecord,
   apiName: "declare-nonresident-address",
   displayName: "Declare Nonresident Address",
-  description: "Records a nonresident address declaration with the associated prefecture code.",
+  description: "Records a new nonresident address declaration, deactivating any prior current declaration.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    addressRecordId: reqStr(),
-    prefectureCode: reqStr(),
-    isNonresident: reqBool(),
+    declaredAddress: reqStr(),
+    isCurrent: reqBool(),
+    declaredAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-open-jpn-mynumber")
   (:iri-base "https://itonami.cloud/ns/mynumber-platform-boundary#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :mynumber-platform-boundary/ConsentGate
     (:extends [:kotoba/Resource])
-    (:implements [:mynumber-platform-boundary/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :mynumber-platform-boundary/entityId)
-    (:required [:mynumber-platform-boundary/entityId :mynumber-platform-boundary/consentId :mynumber-platform-boundary/requesterOrgId :mynumber-platform-boundary/purposeCode :mynumber-platform-boundary/isGranted :mynumber-platform-boundary/grantedAt :mynumber-platform-boundary/expiresAt])
-    (:invariant "isGranted == true AND grantedAt <= now() < expiresAt")
-    (:meaning "Enforces that no disclosure review can proceed without a valid, unexpired consent gate."))
+    (:required [:mynumber-platform-boundary/entityId :mynumber-platform-boundary/gateStatus :mynumber-platform-boundary/consentScope :mynumber-platform-boundary/validFrom :mynumber-platform-boundary/validUntil])
+    (:invariant "A consent gate in REVOKED or EXPIRED state must not authorize any new interagency requests.")
+    (:meaning "Governs the state machine of consent gates from DRAFT through ACTIVE to REVOKED or EXPIRED."))
 
   (class :mynumber-platform-boundary/IdentityProofingRecord
     (:extends [:kotoba/Resource])
-    (:implements [:mynumber-platform-boundary/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :mynumber-platform-boundary/entityId)
-    (:required [:mynumber-platform-boundary/entityId :mynumber-platform-boundary/proofingId :mynumber-platform-boundary/proofingMethod :mynumber-platform-boundary/proofingLevel :mynumber-platform-boundary/isVerified :mynumber-platform-boundary/verifiedAt])
-    (:invariant "newProofingLevel >= existingProofingLevel")
-    (:meaning "Ensures identity proofing levels only increase, never decrease, within a session."))
-
-  (class :mynumber-platform-boundary/DisclosureReview
-    (:extends [:kotoba/Resource])
-    (:implements [:mynumber-platform-boundary/DomainGovernedArtifact])
-    (:primary-key :mynumber-platform-boundary/entityId)
-    (:required [:mynumber-platform-boundary/entityId :mynumber-platform-boundary/reviewId :mynumber-platform-boundary/riskScore :mynumber-platform-boundary/decisionOutcome :mynumber-platform-boundary/reviewedAt :mynumber-platform-boundary/isEscalated])
-    (:invariant "isTamperEvident == true AND no UPDATE permitted after creation")
-    (:meaning "Guarantees that audit trail entries are append-only and tamper-evident."))
+    (:required [:mynumber-platform-boundary/entityId :mynumber-platform-boundary/proofingMethod :mynumber-platform-boundary/assuranceLevel :mynumber-platform-boundary/isVerified :mynumber-platform-boundary/proofingTimestamp])
+    (:invariant "An interagency request cannot be fulfilled unless at least one linked identity proofing record has assuranceLevel >= 2 and isVerified is tru")
+    (:meaning "Enforces that identity proofing records meet minimum assurance levels before supporting interagency requests."))
 
   (class :mynumber-platform-boundary/InteragencyRequest
     (:extends [:kotoba/Resource])
-    (:implements [:mynumber-platform-boundary/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :mynumber-platform-boundary/entityId)
-    (:required [:mynumber-platform-boundary/entityId :mynumber-platform-boundary/requestId :mynumber-platform-boundary/sourceAgencyCode :mynumber-platform-boundary/targetAgencyCode :mynumber-platform-boundary/dataCategory :mynumber-platform-boundary/submittedAt :mynumber-platform-boundary/isFulfilled])
-    (:invariant "riskScore >= 0.0 AND riskScore <= 1.0")
-    (:meaning "Constrains the DMN-computed risk score to a valid range."))
+    (:required [:mynumber-platform-boundary/entityId :mynumber-platform-boundary/requestingAgencyCode :mynumber-platform-boundary/holdingAgencyCode :mynumber-platform-boundary/informationCategory :mynumber-platform-boundary/requestStatus :mynumber-platform-boundary/submittedAt])
+    (:invariant "A disclosure review with riskScore > 0.8 must have isEscalated set to true before any outcome is recorded.")
+    (:meaning "Encapsulates the DMN decision table logic that determines whether a disclosure request is approved, denied, or escalated."))
+
+  (class :mynumber-platform-boundary/DisclosureReview
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mynumber-platform-boundary/entityId)
+    (:required [:mynumber-platform-boundary/entityId :mynumber-platform-boundary/reviewOutcome :mynumber-platform-boundary/riskScore :mynumber-platform-boundary/reviewerRole :mynumber-platform-boundary/reviewedAt :mynumber-platform-boundary/isEscalated])
+    (:invariant "Once an audit trail entry is created, its occurredAt, eventType, and payloadDigest fields must never be modified.")
+    (:meaning "Guarantees that audit trail entries are append-only and tamper-evident via payload digests."))
 
   (class :mynumber-platform-boundary/AuditTrailEntry
     (:extends [:kotoba/Resource])
-    (:implements [:mynumber-platform-boundary/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :mynumber-platform-boundary/entityId)
-    (:required [:mynumber-platform-boundary/entityId :mynumber-platform-boundary/entryId :mynumber-platform-boundary/actorId :mynumber-platform-boundary/actionCode :mynumber-platform-boundary/occurredAt :mynumber-platform-boundary/isTamperEvident])
-    (:invariant "COUNT(activeRecords WHERE isNonresident == true) <= 1")
-    (:meaning "Ensures only one active nonresident address record per entity at any time."))
+    (:required [:mynumber-platform-boundary/entityId :mynumber-platform-boundary/eventType :mynumber-platform-boundary/actorId :mynumber-platform-boundary/occurredAt :mynumber-platform-boundary/payloadDigest])
+    (:invariant "No interagency request may be fulfilled if the authorizing consent gate has egressPermitted set to false.")
+    (:meaning "Enforces the Green-Cross ADR-2608130100 egress posture across all governed artifacts."))
 
   (class :mynumber-platform-boundary/NonresidentAddressRecord
     (:extends [:kotoba/Resource])
-    (:implements [:mynumber-platform-boundary/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :mynumber-platform-boundary/entityId)
-    (:required [:mynumber-platform-boundary/entityId :mynumber-platform-boundary/addressRecordId :mynumber-platform-boundary/prefectureCode :mynumber-platform-boundary/isNonresident :mynumber-platform-boundary/declaredAt])
+    (:required [:mynumber-platform-boundary/entityId :mynumber-platform-boundary/declaredAddress :mynumber-platform-boundary/isCurrent :mynumber-platform-boundary/declaredAt :mynumber-platform-boundary/municipalityCode])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A record tracking nonresident address declarations, modelled from the nonresident-address BPMN process."))
+    (:meaning "A record tracking address declarations for nonresident individuals under the My Number platform boundary."))
 
-  (relation :mynumber-platform-boundary/consentGateAuthorizesDisclosure
+  (relation :mynumber-platform-boundary/consentGateAuthorizesRequest
     (:from :mynumber-platform-boundary/ConsentGate)
-    (:to :mynumber-platform-boundary/DisclosureReview)
+    (:to :mynumber-platform-boundary/InteragencyRequest)
     (:foreign-key :mynumber-platform-boundary/entityId))
 
-  (relation :mynumber-platform-boundary/identityProofingEnablesRequest
+  (relation :mynumber-platform-boundary/identityProofingSupportsRequest
     (:from :mynumber-platform-boundary/IdentityProofingRecord)
     (:to :mynumber-platform-boundary/InteragencyRequest)
     (:foreign-key :mynumber-platform-boundary/entityId))
 
-  (relation :mynumber-platform-boundary/disclosureReviewGeneratesAudit
+  (relation :mynumber-platform-boundary/disclosureReviewEvaluatesRequest
     (:from :mynumber-platform-boundary/DisclosureReview)
-    (:to :mynumber-platform-boundary/AuditTrailEntry)
+    (:to :mynumber-platform-boundary/InteragencyRequest)
     (:foreign-key :mynumber-platform-boundary/entityId))
 
-  (relation :mynumber-platform-boundary/interagencyRequestTriggersAudit
-    (:from :mynumber-platform-boundary/InteragencyRequest)
-    (:to :mynumber-platform-boundary/AuditTrailEntry)
+  (relation :mynumber-platform-boundary/auditTrailCoversConsentGate
+    (:from :mynumber-platform-boundary/AuditTrailEntry)
+    (:to :mynumber-platform-boundary/ConsentGate)
     (:foreign-key :mynumber-platform-boundary/entityId))
 
-  (relation :mynumber-platform-boundary/nonresidentAddressInfluencesDisclosure
+  (relation :mynumber-platform-boundary/nonresidentAddressLinkedToIdentity
     (:from :mynumber-platform-boundary/NonresidentAddressRecord)
-    (:to :mynumber-platform-boundary/DisclosureReview)
+    (:to :mynumber-platform-boundary/IdentityProofingRecord)
     (:foreign-key :mynumber-platform-boundary/entityId))
+
+  (cross-relation :mynumber-platform-boundary/mynumberPlatformBoundaryToRepositoryAnchor
+    (:from :mynumber-platform-boundary/ConsentGate)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :mynumber-platform-boundary/repositoryAnchorId))
+
+  (cross-relation :mynumber-platform-boundary/mynumberPlatformBoundaryToCanonicalParent
+    (:from :mynumber-platform-boundary/ConsentGate)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :mynumber-platform-boundary/canonicalTargetId))
 
   (action :mynumber-platform-boundary/grant-consent-gate
     (:target :mynumber-platform-boundary/ConsentGate)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records an affirmative consent grant, setting isGranted to true and stamping grantedAt."))
+    (:meaning "Activates a consent gate, transitioning it from DRAFT to ACTIVE state and recording the egress posture."))
 
   (action :mynumber-platform-boundary/revoke-consent-gate
     (:target :mynumber-platform-boundary/ConsentGate)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Revokes an active consent gate, setting isGranted to false and logging the revocation."))
+    (:meaning "Revokes an active consent gate, setting its status to REVOKED and blocking further data access."))
 
   (action :mynumber-platform-boundary/complete-identity-proofing
     (:target :mynumber-platform-boundary/IdentityProofingRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks an identity proofing record as verified and stamps verifiedAt."))
+    (:meaning "Marks an identity proofing record as verified, computing the validation digest and setting the assurance level."))
 
   (action :mynumber-platform-boundary/submit-disclosure-review
     (:target :mynumber-platform-boundary/DisclosureReview)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates a disclosure review by computing the risk score via the DMN decision table and recording the decision outcome."))
+    (:meaning "Submits a disclosure review for evaluation against the DMN decision table, computing the risk score."))
 
   (action :mynumber-platform-boundary/fulfill-interagency-request
     (:target :mynumber-platform-boundary/InteragencyRequest)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks an interagency information request as fulfilled and records the fulfillment timestamp."))
+    (:meaning "Transitions an interagency request from UNDER_REVIEW to FULFILLED, contingent on consent and proofing gates."))
 
   (action :mynumber-platform-boundary/declare-nonresident-address
     (:target :mynumber-platform-boundary/NonresidentAddressRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records a nonresident address declaration with the associated prefecture code."))
+    (:meaning "Records a new nonresident address declaration, deactivating any prior current declaration."))
 
 )

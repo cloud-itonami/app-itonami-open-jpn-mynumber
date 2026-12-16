@@ -2,7 +2,7 @@
   "actionTypes": {
     "complete-identity-proofing": {
       "apiName": "complete-identity-proofing",
-      "description": "Marks an identity proofing record as verified and stamps verifiedAt.",
+      "description": "Marks an identity proofing record as verified, computing the validation digest and setting the assurance level.",
       "displayName": "Complete Identity Proofing",
       "operations": [
         {
@@ -11,6 +11,24 @@
         }
       ],
       "parameters": {
+        "assuranceLevel": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "AssuranceLevel",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -106,25 +124,16 @@
           },
           "description": "",
           "displayName": "IsVerified",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "proofingId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProofingId",
-          "required": true,
-          "typeClasses": []
-        },
-        "proofingLevel": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "ProofingLevel",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "proofingMethod": {
@@ -134,6 +143,24 @@
           "description": "",
           "displayName": "ProofingMethod",
           "required": true,
+          "typeClasses": []
+        },
+        "proofingTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ProofingTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -153,15 +180,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "verifiedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "VerifiedAt",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.complete-identity-proofing",
@@ -169,7 +187,7 @@
     },
     "declare-nonresident-address": {
       "apiName": "declare-nonresident-address",
-      "description": "Records a nonresident address declaration with the associated prefecture code.",
+      "description": "Records a new nonresident address declaration, deactivating any prior current declaration.",
       "displayName": "Declare Nonresident Address",
       "operations": [
         {
@@ -178,13 +196,13 @@
         }
       ],
       "parameters": {
-        "addressRecordId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AddressRecordId",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -196,13 +214,22 @@
           "required": true,
           "typeClasses": []
         },
+        "declaredAddress": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DeclaredAddress",
+          "required": true,
+          "typeClasses": []
+        },
         "declaredAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "DeclaredAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -285,22 +312,40 @@
             }
           }
         },
-        "isNonresident": {
+        "isCurrent": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsNonresident",
+          "displayName": "IsCurrent",
           "required": true,
           "typeClasses": []
         },
-        "prefectureCode": {
+        "municipalityCode": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PrefectureCode",
-          "required": true,
+          "displayName": "MunicipalityCode",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -327,7 +372,7 @@
     },
     "fulfill-interagency-request": {
       "apiName": "fulfill-interagency-request",
-      "description": "Marks an interagency information request as fulfilled and records the fulfillment timestamp.",
+      "description": "Transitions an interagency request from UNDER_REVIEW to FULFILLED, contingent on consent and proofing gates.",
       "displayName": "Fulfill Interagency Request",
       "operations": [
         {
@@ -336,6 +381,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -343,15 +397,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "dataCategory": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DataCategory",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -434,30 +479,57 @@
             }
           }
         },
-        "isFulfilled": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsFulfilled",
-          "required": false,
-          "typeClasses": []
-        },
-        "requestId": {
+        "holdingAgencyCode": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RequestId",
+          "displayName": "HoldingAgencyCode",
           "required": true,
           "typeClasses": []
         },
-        "sourceAgencyCode": {
+        "informationCategory": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceAgencyCode",
+          "displayName": "InformationCategory",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requestStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RequestStatus",
+          "required": false,
+          "typeClasses": []
+        },
+        "requestingAgencyCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RequestingAgencyCode",
           "required": true,
           "typeClasses": []
         },
@@ -468,15 +540,6 @@
           "description": "",
           "displayName": "SubmittedAt",
           "required": false,
-          "typeClasses": []
-        },
-        "targetAgencyCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TargetAgencyCode",
-          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -503,7 +566,7 @@
     },
     "grant-consent-gate": {
       "apiName": "grant-consent-gate",
-      "description": "Records an affirmative consent grant, setting isGranted to true and stamping grantedAt.",
+      "description": "Activates a consent gate, transitioning it from DRAFT to ACTIVE state and recording the egress posture.",
       "displayName": "Grant Consent Gate",
       "operations": [
         {
@@ -512,12 +575,21 @@
         }
       ],
       "parameters": {
-        "consentId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ConsentId",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "consentScope": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ConsentScope",
           "required": true,
           "typeClasses": []
         },
@@ -575,13 +647,13 @@
             }
           }
         },
-        "expiresAt": {
+        "gateStatus": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ExpiresAt",
-          "required": false,
+          "displayName": "GateStatus",
+          "required": true,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -619,40 +691,22 @@
             }
           }
         },
-        "grantedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "GrantedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "isGranted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsGranted",
-          "required": false,
-          "typeClasses": []
-        },
-        "purposeCode": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PurposeCode",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "requesterOrgId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RequesterOrgId",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -661,6 +715,24 @@
           },
           "description": "",
           "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validFrom": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ValidFrom",
+          "required": true,
+          "typeClasses": []
+        },
+        "validUntil": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ValidUntil",
           "required": false,
           "typeClasses": []
         },
@@ -679,7 +751,7 @@
     },
     "revoke-consent-gate": {
       "apiName": "revoke-consent-gate",
-      "description": "Revokes an active consent gate, setting isGranted to false and logging the revocation.",
+      "description": "Revokes an active consent gate, setting its status to REVOKED and blocking further data access.",
       "displayName": "Revoke Consent Gate",
       "operations": [
         {
@@ -688,12 +760,21 @@
         }
       ],
       "parameters": {
-        "consentId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ConsentId",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "consentScope": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ConsentScope",
           "required": true,
           "typeClasses": []
         },
@@ -751,13 +832,13 @@
             }
           }
         },
-        "expiresAt": {
+        "gateStatus": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ExpiresAt",
-          "required": false,
+          "displayName": "GateStatus",
+          "required": true,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -795,40 +876,22 @@
             }
           }
         },
-        "grantedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "GrantedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "isGranted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsGranted",
-          "required": false,
-          "typeClasses": []
-        },
-        "purposeCode": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PurposeCode",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "requesterOrgId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RequesterOrgId",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -837,6 +900,24 @@
           },
           "description": "",
           "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validFrom": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ValidFrom",
+          "required": true,
+          "typeClasses": []
+        },
+        "validUntil": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ValidUntil",
           "required": false,
           "typeClasses": []
         },
@@ -855,7 +936,7 @@
     },
     "submit-disclosure-review": {
       "apiName": "submit-disclosure-review",
-      "description": "Initiates a disclosure review by computing the risk score via the DMN decision table and recording the decision outcome.",
+      "description": "Submits a disclosure review for evaluation against the DMN decision table, computing the risk score.",
       "displayName": "Submit Disclosure Review",
       "operations": [
         {
@@ -864,21 +945,21 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "decisionOutcome": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DecisionOutcome",
           "required": true,
           "typeClasses": []
         },
@@ -971,12 +1052,30 @@
           "required": false,
           "typeClasses": []
         },
-        "reviewId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReviewId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "reviewOutcome": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReviewOutcome",
           "required": true,
           "typeClasses": []
         },
@@ -987,6 +1086,15 @@
           "description": "",
           "displayName": "ReviewedAt",
           "required": false,
+          "typeClasses": []
+        },
+        "reviewerRole": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReviewerRole",
+          "required": true,
           "typeClasses": []
         },
         "riskScore": {
@@ -1023,117 +1131,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-open-jpn-mynumber under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AuditTrailEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1142,21 +1242,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "generatingReview",
-          "cardinality": "ONE",
-          "displayName": "generatingReview",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DisclosureReview.disclosure-review-generates-audit.AuditTrailEntry",
-          "objectTypeApiName": "DisclosureReview",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "triggeringRequest",
-          "cardinality": "ONE",
-          "displayName": "triggeringRequest",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.InteragencyRequest.interagency-request-triggers-audit.AuditTrailEntry",
-          "objectTypeApiName": "InteragencyRequest",
+          "apiName": "coveredGates",
+          "cardinality": "MANY",
+          "displayName": "coveredGates",
+          "linkTypeRid": "ri.AuditTrailEntry.audit-trail-covers-consent-gate.ConsentGate",
+          "objectTypeApiName": "ConsentGate",
           "status": "ACTIVE"
         }
       ],
@@ -1164,7 +1254,7 @@
         "aliases": [],
         "apiName": "AuditTrailEntry",
         "datasources": [],
-        "description": "An immutable audit log entry recording a state transition or data access event, required by the platform boundary specification.",
+        "description": "An immutable audit log entry recording state transitions and access events across the My Number platform boundary.",
         "displayName": "Audit Trail Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1174,24 +1264,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "actionCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ActionCode",
-            "rid": "ri.AuditTrailEntry.actionCode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "actorId": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ActorId",
             "rid": "ri.AuditTrailEntry.actorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AuditTrailEntry.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1234,12 +1324,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entryId": {
+          "eventType": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntryId",
-            "rid": "ri.AuditTrailEntry.entryId",
+            "displayName": "EventType",
+            "rid": "ri.AuditTrailEntry.eventType",
             "status": {
               "type": "active"
             },
@@ -1270,24 +1360,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isTamperEvident": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsTamperEvident",
-            "rid": "ri.AuditTrailEntry.isTamperEvident",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "occurredAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "OccurredAt",
             "rid": "ri.AuditTrailEntry.occurredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AuditTrailEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "payloadDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PayloadDigest",
+            "rid": "ri.AuditTrailEntry.payloadDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AuditTrailEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1328,7 +1442,7 @@
     "ConsentGate": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1337,11 +1451,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "authorizedReviews",
+          "apiName": "authorizedRequests",
           "cardinality": "MANY",
-          "displayName": "authorizedReviews",
-          "linkTypeRid": "ri.ConsentGate.consent-gate-authorizes-disclosure.DisclosureReview",
-          "objectTypeApiName": "DisclosureReview",
+          "displayName": "authorizedRequests",
+          "linkTypeRid": "ri.ConsentGate.consent-gate-authorizes-request.InteragencyRequest",
+          "objectTypeApiName": "InteragencyRequest",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "coveringEntry",
+          "cardinality": "ONE",
+          "displayName": "coveringEntry",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.AuditTrailEntry.audit-trail-covers-consent-gate.ConsentGate",
+          "objectTypeApiName": "AuditTrailEntry",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.mynumber-platform-boundary-to-repository-anchor.ConsentGate",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.mynumber-platform-boundary-to-canonical-parent.ConsentGate",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1349,7 +1490,7 @@
         "aliases": [],
         "apiName": "ConsentGate",
         "datasources": [],
-        "description": "A consent authorization record that must exist before any personal data moves across a platform boundary, modelled from the Myna Portal API consent specification.",
+        "description": "A governed consent boundary that mediates access to My Number platform data between requesting and holding agencies.",
         "displayName": "Consent Gate",
         "icon": {
           "color": "#2D72D2",
@@ -1359,12 +1500,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "consentId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ConsentId",
-            "rid": "ri.ConsentGate.consentId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ConsentGate.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "consentScope": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ConsentScope",
+            "rid": "ri.ConsentGate.consentScope",
             "status": {
               "type": "active"
             },
@@ -1419,12 +1572,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "expiresAt": {
+          "gateStatus": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ExpiresAt",
-            "rid": "ri.ConsentGate.expiresAt",
+            "displayName": "GateStatus",
+            "rid": "ri.ConsentGate.gateStatus",
             "status": {
               "type": "active"
             },
@@ -1443,48 +1596,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "grantedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "GrantedAt",
-            "rid": "ri.ConsentGate.grantedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isGranted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsGranted",
-            "rid": "ri.ConsentGate.isGranted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "purposeCode": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PurposeCode",
-            "rid": "ri.ConsentGate.purposeCode",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ConsentGate.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requesterOrgId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RequesterOrgId",
-            "rid": "ri.ConsentGate.requesterOrgId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ConsentGate.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1497,6 +1626,30 @@
             },
             "displayName": "UpdatedAt",
             "rid": "ri.ConsentGate.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validFrom": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ValidFrom",
+            "rid": "ri.ConsentGate.validFrom",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validUntil": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ValidUntil",
+            "rid": "ri.ConsentGate.validUntil",
             "status": {
               "type": "active"
             },
@@ -1525,7 +1678,7 @@
     "DisclosureReview": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1534,29 +1687,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "authorizingGate",
-          "cardinality": "ONE",
-          "displayName": "authorizingGate",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ConsentGate.consent-gate-authorizes-disclosure.DisclosureReview",
-          "objectTypeApiName": "ConsentGate",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "generatedAuditEntries",
+          "apiName": "evaluatedRequests",
           "cardinality": "MANY",
-          "displayName": "generatedAuditEntries",
-          "linkTypeRid": "ri.DisclosureReview.disclosure-review-generates-audit.AuditTrailEntry",
-          "objectTypeApiName": "AuditTrailEntry",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "influencingAddressRecord",
-          "cardinality": "ONE",
-          "displayName": "influencingAddressRecord",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.NonresidentAddressRecord.nonresident-address-influences-disclosure.DisclosureReview",
-          "objectTypeApiName": "NonresidentAddressRecord",
+          "displayName": "evaluatedRequests",
+          "linkTypeRid": "ri.DisclosureReview.disclosure-review-evaluates-request.InteragencyRequest",
+          "objectTypeApiName": "InteragencyRequest",
           "status": "ACTIVE"
         }
       ],
@@ -1564,7 +1699,7 @@
         "aliases": [],
         "apiName": "DisclosureReview",
         "datasources": [],
-        "description": "A review record for an information disclosure request, governed by the disclosure-risk DMN decision table.",
+        "description": "A review record evaluating whether a disclosure request satisfies risk and legal criteria under the DMN decision table.",
         "displayName": "Disclosure Review",
         "icon": {
           "color": "#2D72D2",
@@ -1574,24 +1709,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.DisclosureReview.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DisclosureReview.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "decisionOutcome": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DecisionOutcome",
-            "rid": "ri.DisclosureReview.decisionOutcome",
+            "displayName": "CreatedAt",
+            "rid": "ri.DisclosureReview.createdAt",
             "status": {
               "type": "active"
             },
@@ -1658,12 +1793,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reviewId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReviewId",
-            "rid": "ri.DisclosureReview.reviewId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DisclosureReview.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DisclosureReview.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reviewOutcome": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ReviewOutcome",
+            "rid": "ri.DisclosureReview.reviewOutcome",
             "status": {
               "type": "active"
             },
@@ -1676,6 +1835,18 @@
             },
             "displayName": "ReviewedAt",
             "rid": "ri.DisclosureReview.reviewedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reviewerRole": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ReviewerRole",
+            "rid": "ri.DisclosureReview.reviewerRole",
             "status": {
               "type": "active"
             },
@@ -1728,7 +1899,7 @@
     "IdentityProofingRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1737,11 +1908,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "enabledRequests",
+          "apiName": "supportedRequests",
           "cardinality": "MANY",
-          "displayName": "enabledRequests",
-          "linkTypeRid": "ri.IdentityProofingRecord.identity-proofing-enables-request.InteragencyRequest",
+          "displayName": "supportedRequests",
+          "linkTypeRid": "ri.IdentityProofingRecord.identity-proofing-supports-request.InteragencyRequest",
           "objectTypeApiName": "InteragencyRequest",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "linkedAddressRecord",
+          "cardinality": "ONE",
+          "displayName": "linkedAddressRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.NonresidentAddressRecord.nonresident-address-linked-to-identity.IdentityProofingRecord",
+          "objectTypeApiName": "NonresidentAddressRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1749,7 +1929,7 @@
         "aliases": [],
         "apiName": "IdentityProofingRecord",
         "datasources": [],
-        "description": "An identity verification record produced by the identity-proofing BPMN process, tracking the level and method of proofing performed.",
+        "description": "A record tracking the identity verification lifecycle for a subject against the Local Authentication Platform.",
         "displayName": "Identity Proofing Record",
         "icon": {
           "color": "#2D72D2",
@@ -1759,6 +1939,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "assuranceLevel": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "AssuranceLevel",
+            "rid": "ri.IdentityProofingRecord.assuranceLevel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IdentityProofingRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1831,24 +2035,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "proofingId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProofingId",
-            "rid": "ri.IdentityProofingRecord.proofingId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "proofingLevel": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "ProofingLevel",
-            "rid": "ri.IdentityProofingRecord.proofingLevel",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IdentityProofingRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1861,6 +2053,30 @@
             },
             "displayName": "ProofingMethod",
             "rid": "ri.IdentityProofingRecord.proofingMethod",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "proofingTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ProofingTimestamp",
+            "rid": "ri.IdentityProofingRecord.proofingTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IdentityProofingRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1890,18 +2106,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "verifiedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "VerifiedAt",
-            "rid": "ri.IdentityProofingRecord.verifiedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.IdentityProofingRecord",
@@ -1913,7 +2117,7 @@
     "InteragencyRequest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1922,20 +2126,30 @@
       },
       "linkTypes": [
         {
-          "apiName": "enablingProofing",
+          "apiName": "authorizingGate",
           "cardinality": "ONE",
-          "displayName": "enablingProofing",
+          "displayName": "authorizingGate",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.IdentityProofingRecord.identity-proofing-enables-request.InteragencyRequest",
+          "linkTypeRid": "ri.ConsentGate.consent-gate-authorizes-request.InteragencyRequest",
+          "objectTypeApiName": "ConsentGate",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "supportingProofing",
+          "cardinality": "ONE",
+          "displayName": "supportingProofing",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.IdentityProofingRecord.identity-proofing-supports-request.InteragencyRequest",
           "objectTypeApiName": "IdentityProofingRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "triggeredAuditEntries",
-          "cardinality": "MANY",
-          "displayName": "triggeredAuditEntries",
-          "linkTypeRid": "ri.InteragencyRequest.interagency-request-triggers-audit.AuditTrailEntry",
-          "objectTypeApiName": "AuditTrailEntry",
+          "apiName": "evaluatingReview",
+          "cardinality": "ONE",
+          "displayName": "evaluatingReview",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.DisclosureReview.disclosure-review-evaluates-request.InteragencyRequest",
+          "objectTypeApiName": "DisclosureReview",
           "status": "ACTIVE"
         }
       ],
@@ -1943,7 +2157,7 @@
         "aliases": [],
         "apiName": "InteragencyRequest",
         "datasources": [],
-        "description": "An information request between government agencies, modelled from the interagency-information-request BPMN process.",
+        "description": "A formal request between government agencies for information provision under the My Number platform boundary.",
         "displayName": "Interagency Information Request",
         "icon": {
           "color": "#2D72D2",
@@ -1953,24 +2167,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.InteragencyRequest.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.InteragencyRequest.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "dataCategory": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DataCategory",
-            "rid": "ri.InteragencyRequest.dataCategory",
+            "displayName": "CreatedAt",
+            "rid": "ri.InteragencyRequest.createdAt",
             "status": {
               "type": "active"
             },
@@ -2025,36 +2239,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isFulfilled": {
+          "holdingAgencyCode": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsFulfilled",
-            "rid": "ri.InteragencyRequest.isFulfilled",
+            "displayName": "HoldingAgencyCode",
+            "rid": "ri.InteragencyRequest.holdingAgencyCode",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requestId": {
+          "informationCategory": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RequestId",
-            "rid": "ri.InteragencyRequest.requestId",
+            "displayName": "InformationCategory",
+            "rid": "ri.InteragencyRequest.informationCategory",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceAgencyCode": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceAgencyCode",
-            "rid": "ri.InteragencyRequest.sourceAgencyCode",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.InteragencyRequest.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.InteragencyRequest.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requestStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RequestStatus",
+            "rid": "ri.InteragencyRequest.requestStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requestingAgencyCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RequestingAgencyCode",
+            "rid": "ri.InteragencyRequest.requestingAgencyCode",
             "status": {
               "type": "active"
             },
@@ -2067,18 +2317,6 @@
             },
             "displayName": "SubmittedAt",
             "rid": "ri.InteragencyRequest.submittedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "targetAgencyCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TargetAgencyCode",
-            "rid": "ri.InteragencyRequest.targetAgencyCode",
             "status": {
               "type": "active"
             },
@@ -2119,7 +2357,7 @@
     "NonresidentAddressRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2128,11 +2366,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "influencedReviews",
+          "apiName": "linkedIdentityRecords",
           "cardinality": "MANY",
-          "displayName": "influencedReviews",
-          "linkTypeRid": "ri.NonresidentAddressRecord.nonresident-address-influences-disclosure.DisclosureReview",
-          "objectTypeApiName": "DisclosureReview",
+          "displayName": "linkedIdentityRecords",
+          "linkTypeRid": "ri.NonresidentAddressRecord.nonresident-address-linked-to-identity.IdentityProofingRecord",
+          "objectTypeApiName": "IdentityProofingRecord",
           "status": "ACTIVE"
         }
       ],
@@ -2140,7 +2378,7 @@
         "aliases": [],
         "apiName": "NonresidentAddressRecord",
         "datasources": [],
-        "description": "A record tracking nonresident address declarations, modelled from the nonresident-address BPMN process.",
+        "description": "A record tracking address declarations for nonresident individuals under the My Number platform boundary.",
         "displayName": "Nonresident Address Record",
         "icon": {
           "color": "#2D72D2",
@@ -2150,12 +2388,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "addressRecordId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AddressRecordId",
-            "rid": "ri.NonresidentAddressRecord.addressRecordId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.NonresidentAddressRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2168,6 +2406,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.NonresidentAddressRecord.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "declaredAddress": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DeclaredAddress",
+            "rid": "ri.NonresidentAddressRecord.declaredAddress",
             "status": {
               "type": "active"
             },
@@ -2234,24 +2484,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isNonresident": {
+          "isCurrent": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsNonresident",
-            "rid": "ri.NonresidentAddressRecord.isNonresident",
+            "displayName": "IsCurrent",
+            "rid": "ri.NonresidentAddressRecord.isCurrent",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "prefectureCode": {
+          "municipalityCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PrefectureCode",
-            "rid": "ri.NonresidentAddressRecord.prefectureCode",
+            "displayName": "MunicipalityCode",
+            "rid": "ri.NonresidentAddressRecord.municipalityCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.NonresidentAddressRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.NonresidentAddressRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2288,54 +2562,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "mynumberPlatformBoundaryGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "mynumberPlatformBoundaryGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.mynumber-platform-boundary-to-repository-anchor.ConsentGate",
+          "objectTypeApiName": "ConsentGate",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "mynumberPlatformBoundaryDomainItems",
+          "cardinality": "MANY",
+          "displayName": "mynumberPlatformBoundaryDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.mynumber-platform-boundary-to-canonical-parent.ConsentGate",
+          "objectTypeApiName": "ConsentGate",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiOpenJpnMynumber",
-    "description": "A reference-architecture ontology modelling Japan's My Number platform boundary — consent gates, identity proofing, disclosure review, and interagency information exchange — derived from public specif",
+    "description": "A reference-architecture ontology modelling Japan's My Number platform boundary — consent gates, identity proofing, interagency information requests, disclosure reviews, and audit trails — derived exc",
     "displayName": "My Number Platform Boundary Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-open-jpn-mynumber-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { InteragencyRequest } from './InteragencyRequest.js';
+import type { NonresidentAddressRecord } from './NonresidentAddressRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +18,39 @@ import type {
 
 export namespace IdentityProofingRecord {
   export type PropertyKeys =
+    | 'assuranceLevel'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isVerified'
-    | 'proofingId'
-    | 'proofingLevel'
+    | 'ontologyVerificationState'
     | 'proofingMethod'
+    | 'proofingTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'verifiedAt';
+    | 'validationDigest';
 
   export interface Links {
-    readonly enabledRequests: InteragencyRequest.ObjectSet;
+    readonly linkedAddressRecord: $SingleLinkAccessor<NonresidentAddressRecord>;
+    readonly supportedRequests: InteragencyRequest.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AssuranceLevel'
+     */
+    readonly assuranceLevel: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +90,27 @@ export namespace IdentityProofingRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ProofingId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly proofingId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ProofingLevel'
-     */
-    readonly proofingLevel: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ProofingMethod'
      */
     readonly proofingMethod: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProofingTimestamp'
+     */
+    readonly proofingTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +123,6 @@ export namespace IdentityProofingRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerifiedAt'
-     */
-    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +153,7 @@ export interface IdentityProofingRecord extends $ObjectTypeDefinition {
     strictProps: IdentityProofingRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IdentityProofingRecord';
-    description: 'An identity verification record produced by the identity-proofing BPMN process, tracking the level and method of proofing performed.';
+    description: 'A record tracking the identity verification lifecycle for a subject against the Local Authentication Platform.';
     displayName: 'Identity Proofing Record';
     icon: {
       type: 'blueprint';
@@ -146,18 +162,31 @@ export interface IdentityProofingRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      enabledRequests: $ObjectMetadata.Link<InteragencyRequest, true>;
+      linkedAddressRecord: $ObjectMetadata.Link<NonresidentAddressRecord, false>;
+      supportedRequests: $ObjectMetadata.Link<InteragencyRequest, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AssuranceLevel'
+       */
+      assuranceLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,21 +226,27 @@ export interface IdentityProofingRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProofingId'
+       *   display name: 'OntologyVerificationState'
        */
-      proofingId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ProofingLevel'
-       */
-      proofingLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ProofingMethod'
        */
       proofingMethod: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProofingTimestamp'
+       */
+      proofingTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,12 +259,6 @@ export interface IdentityProofingRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerifiedAt'
-       */
-      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.IdentityProofingRecord';
     status: 'ACTIVE';

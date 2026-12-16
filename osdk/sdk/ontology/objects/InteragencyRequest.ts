@@ -1,8 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { ConsentGate } from './ConsentGate.js';
 import type { IdentityProofingRecord } from './IdentityProofingRecord.js';
-import type { AuditTrailEntry } from './AuditTrailEntry.js';
+import type { DisclosureReview } from './DisclosureReview.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,38 +19,41 @@ import type {
 
 export namespace InteragencyRequest {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'dataCategory'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isFulfilled'
-    | 'requestId'
-    | 'sourceAgencyCode'
+    | 'holdingAgencyCode'
+    | 'informationCategory'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requestingAgencyCode'
+    | 'requestStatus'
     | 'submittedAt'
-    | 'targetAgencyCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly enablingProofing: $SingleLinkAccessor<IdentityProofingRecord>;
-    readonly triggeredAuditEntries: AuditTrailEntry.ObjectSet;
+    readonly authorizingGate: $SingleLinkAccessor<ConsentGate>;
+    readonly evaluatingReview: $SingleLinkAccessor<DisclosureReview>;
+    readonly supportingProofing: $SingleLinkAccessor<IdentityProofingRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DataCategory'
+     *   display name: 'CreatedAt'
      */
-    readonly dataCategory: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -77,33 +81,45 @@ export namespace InteragencyRequest {
     /**
      *   property status: active
      *
-     *   display name: 'IsFulfilled'
+     *   display name: 'HoldingAgencyCode'
      */
-    readonly isFulfilled: $PropType['boolean'] | undefined;
+    readonly holdingAgencyCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestId'
+     *   display name: 'InformationCategory'
      */
-    readonly requestId: $PropType['string'] | undefined;
+    readonly informationCategory: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceAgencyCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceAgencyCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequestingAgencyCode'
+     */
+    readonly requestingAgencyCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequestStatus'
+     */
+    readonly requestStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SubmittedAt'
      */
     readonly submittedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TargetAgencyCode'
-     */
-    readonly targetAgencyCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +162,7 @@ export interface InteragencyRequest extends $ObjectTypeDefinition {
     strictProps: InteragencyRequest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'InteragencyRequest';
-    description: 'An information request between government agencies, modelled from the interagency-information-request BPMN process.';
+    description: 'A formal request between government agencies for information provision under the My Number platform boundary.';
     displayName: 'Interagency Information Request';
     icon: {
       type: 'blueprint';
@@ -155,14 +171,15 @@ export interface InteragencyRequest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      enablingProofing: $ObjectMetadata.Link<IdentityProofingRecord, false>;
-      triggeredAuditEntries: $ObjectMetadata.Link<AuditTrailEntry, true>;
+      authorizingGate: $ObjectMetadata.Link<ConsentGate, false>;
+      evaluatingReview: $ObjectMetadata.Link<DisclosureReview, false>;
+      supportingProofing: $ObjectMetadata.Link<IdentityProofingRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,15 +188,15 @@ export interface InteragencyRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DataCategory'
+       *   display name: 'CreatedAt'
        */
-      dataCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,33 +224,45 @@ export interface InteragencyRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsFulfilled'
+       *   display name: 'HoldingAgencyCode'
        */
-      isFulfilled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      holdingAgencyCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestId'
+       *   display name: 'InformationCategory'
        */
-      requestId: $PropertyDef<'string', 'nullable', 'single'>;
+      informationCategory: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceAgencyCode'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceAgencyCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequestingAgencyCode'
+       */
+      requestingAgencyCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequestStatus'
+       */
+      requestStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SubmittedAt'
        */
       submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TargetAgencyCode'
-       */
-      targetAgencyCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

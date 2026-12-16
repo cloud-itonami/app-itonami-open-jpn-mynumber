@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace fulfillInteragencyRequest {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    dataCategory: {
-      displayName: 'DataCategory';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,22 +47,40 @@ export namespace fulfillInteragencyRequest {
       nullable: false;
       type: 'string';
     };
-    isFulfilled: {
-      displayName: 'IsFulfilled';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    requestId: {
-      displayName: 'RequestId';
+    holdingAgencyCode: {
+      displayName: 'HoldingAgencyCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    sourceAgencyCode: {
-      displayName: 'SourceAgencyCode';
+    informationCategory: {
+      displayName: 'InformationCategory';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    requestingAgencyCode: {
+      displayName: 'RequestingAgencyCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    requestStatus: {
+      displayName: 'RequestStatus';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     submittedAt: {
@@ -70,12 +88,6 @@ export namespace fulfillInteragencyRequest {
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
-    };
-    targetAgencyCode: {
-      displayName: 'TargetAgencyCode';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,12 +104,12 @@ export namespace fulfillInteragencyRequest {
   };
 
   /**
-   * Marks an interagency information request as fulfilled and records the fulfillment timestamp.
+   * Transitions an interagency request from UNDER_REVIEW to FULFILLED, contingent on consent and proofing gates.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly dataCategory?: ActionParam.PrimitiveType<'string'> | null;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -107,15 +119,19 @@ export namespace fulfillInteragencyRequest {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isFulfilled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly holdingAgencyCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly requestId: ActionParam.PrimitiveType<'string'>;
+    readonly informationCategory: ActionParam.PrimitiveType<'string'>;
 
-    readonly sourceAgencyCode: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly requestingAgencyCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly requestStatus?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly submittedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly targetAgencyCode: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace fulfillInteragencyRequest {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks an interagency information request as fulfilled and records the fulfillment timestamp.
+     * Transitions an interagency request from UNDER_REVIEW to FULFILLED, contingent on consent and proofing gates.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: fulfillInteragencyRequest.Params,
@@ -140,30 +156,32 @@ export namespace fulfillInteragencyRequest {
 }
 
 /**
- * Marks an interagency information request as fulfilled and records the fulfillment timestamp.
+ * Transitions an interagency request from UNDER_REVIEW to FULFILLED, contingent on consent and proofing gates.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [dataCategory]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isFulfilled]
- * @param {ActionParam.PrimitiveType<"string">} requestId
- * @param {ActionParam.PrimitiveType<"string">} sourceAgencyCode
+ * @param {ActionParam.PrimitiveType<"string">} holdingAgencyCode
+ * @param {ActionParam.PrimitiveType<"string">} informationCategory
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} requestingAgencyCode
+ * @param {ActionParam.PrimitiveType<"string">} [requestStatus]
  * @param {ActionParam.PrimitiveType<"timestamp">} [submittedAt]
- * @param {ActionParam.PrimitiveType<"string">} targetAgencyCode
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface fulfillInteragencyRequest extends ActionDefinition<fulfillInteragencyRequest.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'fulfillInteragencyRequest';
-    description: 'Marks an interagency information request as fulfilled and records the fulfillment timestamp.';
+    description: 'Transitions an interagency request from UNDER_REVIEW to FULFILLED, contingent on consent and proofing gates.';
     displayName: 'Fulfill Interagency Request';
     modifiedEntities: {
       InteragencyRequest: {
