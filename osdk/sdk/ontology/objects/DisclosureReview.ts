@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ConsentGate } from './ConsentGate.js';
-import type { AuditTrailEntry } from './AuditTrailEntry.js';
-import type { NonresidentAddressRecord } from './NonresidentAddressRecord.js';
+import type { InteragencyRequest } from './InteragencyRequest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,38 +17,39 @@ import type {
 
 export namespace DisclosureReview {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'decisionOutcome'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isEscalated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'reviewedAt'
-    | 'reviewId'
+    | 'reviewerRole'
+    | 'reviewOutcome'
     | 'riskScore'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly authorizingGate: $SingleLinkAccessor<ConsentGate>;
-    readonly generatedAuditEntries: AuditTrailEntry.ObjectSet;
-    readonly influencingAddressRecord: $SingleLinkAccessor<NonresidentAddressRecord>;
+    readonly evaluatedRequests: InteragencyRequest.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DecisionOutcome'
+     *   display name: 'CreatedAt'
      */
-    readonly decisionOutcome: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -84,15 +83,33 @@ export namespace DisclosureReview {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ReviewedAt'
      */
     readonly reviewedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReviewId'
+     *   display name: 'ReviewerRole'
      */
-    readonly reviewId: $PropType['string'] | undefined;
+    readonly reviewerRole: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReviewOutcome'
+     */
+    readonly reviewOutcome: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +158,7 @@ export interface DisclosureReview extends $ObjectTypeDefinition {
     strictProps: DisclosureReview.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DisclosureReview';
-    description: 'A review record for an information disclosure request, governed by the disclosure-risk DMN decision table.';
+    description: 'A review record evaluating whether a disclosure request satisfies risk and legal criteria under the DMN decision table.';
     displayName: 'Disclosure Review';
     icon: {
       type: 'blueprint';
@@ -150,15 +167,13 @@ export interface DisclosureReview extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authorizingGate: $ObjectMetadata.Link<ConsentGate, false>;
-      generatedAuditEntries: $ObjectMetadata.Link<AuditTrailEntry, true>;
-      influencingAddressRecord: $ObjectMetadata.Link<NonresidentAddressRecord, false>;
+      evaluatedRequests: $ObjectMetadata.Link<InteragencyRequest, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,15 +182,15 @@ export interface DisclosureReview extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DecisionOutcome'
+       *   display name: 'CreatedAt'
        */
-      decisionOutcome: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +224,33 @@ export interface DisclosureReview extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ReviewedAt'
        */
       reviewedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReviewId'
+       *   display name: 'ReviewerRole'
        */
-      reviewId: $PropertyDef<'string', 'nullable', 'single'>;
+      reviewerRole: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReviewOutcome'
+       */
+      reviewOutcome: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

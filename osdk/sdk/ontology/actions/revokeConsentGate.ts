@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace revokeConsentGate {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    consentId: {
-      displayName: 'ConsentId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    consentScope: {
+      displayName: 'ConsentScope';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -41,11 +47,11 @@ export namespace revokeConsentGate {
       nullable: false;
       type: 'string';
     };
-    expiresAt: {
-      displayName: 'ExpiresAt';
+    gateStatus: {
+      displayName: 'GateStatus';
       multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
+      nullable: false;
+      type: 'string';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -53,28 +59,16 @@ export namespace revokeConsentGate {
       nullable: false;
       type: 'string';
     };
-    grantedAt: {
-      displayName: 'GrantedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
-    };
-    isGranted: {
-      displayName: 'IsGranted';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    purposeCode: {
-      displayName: 'PurposeCode';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
-    requesterOrgId: {
-      displayName: 'RequesterOrgId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -89,13 +83,27 @@ export namespace revokeConsentGate {
       nullable: false;
       type: 'string';
     };
+    validFrom: {
+      displayName: 'ValidFrom';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    validUntil: {
+      displayName: 'ValidUntil';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
   };
 
   /**
-   * Revokes an active consent gate, setting isGranted to false and logging the revocation.
+   * Revokes an active consent gate, setting its status to REVOKED and blocking further data access.
    */
   export interface Params {
-    readonly consentId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly consentScope: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,27 +113,27 @@ export namespace revokeConsentGate {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly expiresAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly gateStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly grantedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly isGranted?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly purposeCode: ActionParam.PrimitiveType<'string'>;
-
-    readonly requesterOrgId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly validFrom: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly validUntil?: ActionParam.PrimitiveType<'timestamp'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Revokes an active consent gate, setting isGranted to false and logging the revocation.
+     * Revokes an active consent gate, setting its status to REVOKED and blocking further data access.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: revokeConsentGate.Params,
@@ -140,30 +148,31 @@ export namespace revokeConsentGate {
 }
 
 /**
- * Revokes an active consent gate, setting isGranted to false and logging the revocation.
+ * Revokes an active consent gate, setting its status to REVOKED and blocking further data access.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} consentId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} consentScope
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [expiresAt]
+ * @param {ActionParam.PrimitiveType<"string">} gateStatus
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [grantedAt]
- * @param {ActionParam.PrimitiveType<"boolean">} [isGranted]
- * @param {ActionParam.PrimitiveType<"string">} purposeCode
- * @param {ActionParam.PrimitiveType<"string">} requesterOrgId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} validFrom
+ * @param {ActionParam.PrimitiveType<"timestamp">} [validUntil]
  */
 export interface revokeConsentGate extends ActionDefinition<revokeConsentGate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'revokeConsentGate';
-    description: 'Revokes an active consent gate, setting isGranted to false and logging the revocation.';
+    description: 'Revokes an active consent gate, setting its status to REVOKED and blocking further data access.';
     displayName: 'Revoke Consent Gate';
     modifiedEntities: {
       ConsentGate: {

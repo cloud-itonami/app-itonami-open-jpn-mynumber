@@ -1,7 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DisclosureReview } from './DisclosureReview.js';
+import type { InteragencyRequest } from './InteragencyRequest.js';
+import type { AuditTrailEntry } from './AuditTrailEntry.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,31 +20,41 @@ import type {
 
 export namespace ConsentGate {
   export type PropertyKeys =
-    | 'consentId'
+    | 'canonicalTargetId'
+    | 'consentScope'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'expiresAt'
+    | 'gateStatus'
     | 'governanceStatus'
-    | 'grantedAt'
-    | 'isGranted'
-    | 'purposeCode'
-    | 'requesterOrgId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'validFrom'
+    | 'validUntil';
 
   export interface Links {
-    readonly authorizedReviews: DisclosureReview.ObjectSet;
+    readonly authorizedRequests: InteragencyRequest.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly coveringEntry: $SingleLinkAccessor<AuditTrailEntry>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConsentId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly consentId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConsentScope'
+     */
+    readonly consentScope: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,9 +82,9 @@ export namespace ConsentGate {
     /**
      *   property status: active
      *
-     *   display name: 'ExpiresAt'
+     *   display name: 'GateStatus'
      */
-    readonly expiresAt: $PropType['timestamp'] | undefined;
+    readonly gateStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,27 +94,15 @@ export namespace ConsentGate {
     /**
      *   property status: active
      *
-     *   display name: 'GrantedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly grantedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsGranted'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly isGranted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'PurposeCode'
-     */
-    readonly purposeCode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'RequesterOrgId'
-     */
-    readonly requesterOrgId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,6 +115,18 @@ export namespace ConsentGate {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidFrom'
+     */
+    readonly validFrom: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidUntil'
+     */
+    readonly validUntil: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -144,7 +157,7 @@ export interface ConsentGate extends $ObjectTypeDefinition {
     strictProps: ConsentGate.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ConsentGate';
-    description: 'A consent authorization record that must exist before any personal data moves across a platform boundary, modelled from the Myna Portal API consent specification.';
+    description: 'A governed consent boundary that mediates access to My Number platform data between requesting and holding agencies.';
     displayName: 'Consent Gate';
     icon: {
       type: 'blueprint';
@@ -153,13 +166,16 @@ export interface ConsentGate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authorizedReviews: $ObjectMetadata.Link<DisclosureReview, true>;
+      authorizedRequests: $ObjectMetadata.Link<InteragencyRequest, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      coveringEntry: $ObjectMetadata.Link<AuditTrailEntry, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,9 +184,15 @@ export interface ConsentGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConsentId'
+       *   display name: 'CanonicalTargetId'
        */
-      consentId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConsentScope'
+       */
+      consentScope: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,9 +220,9 @@ export interface ConsentGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExpiresAt'
+       *   display name: 'GateStatus'
        */
-      expiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      gateStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,27 +232,15 @@ export interface ConsentGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GrantedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      grantedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsGranted'
+       *   display name: 'RepositoryAnchorId'
        */
-      isGranted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'PurposeCode'
-       */
-      purposeCode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'RequesterOrgId'
-       */
-      requesterOrgId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -243,6 +253,18 @@ export interface ConsentGate extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidFrom'
+       */
+      validFrom: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidUntil'
+       */
+      validUntil: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.ConsentGate';
     status: 'ACTIVE';

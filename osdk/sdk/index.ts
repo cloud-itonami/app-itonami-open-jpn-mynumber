@@ -15,9 +15,11 @@ export {
   AuditTrailEntry,
   ConsentGate,
   DisclosureReview,
+  RepositoryAnchor,
   IdentityProofingRecord,
   InteragencyRequest,
   NonresidentAddressRecord,
+  SekaiShushuDomain,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

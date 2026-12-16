@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DisclosureReview } from './DisclosureReview.js';
+import type { IdentityProofingRecord } from './IdentityProofingRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,35 +17,44 @@ import type {
 
 export namespace NonresidentAddressRecord {
   export type PropertyKeys =
-    | 'addressRecordId'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'declaredAddress'
     | 'declaredAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isNonresident'
-    | 'prefectureCode'
+    | 'isCurrent'
+    | 'municipalityCode'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly influencedReviews: DisclosureReview.ObjectSet;
+    readonly linkedIdentityRecords: IdentityProofingRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AddressRecordId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly addressRecordId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeclaredAddress'
+     */
+    readonly declaredAddress: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +88,27 @@ export namespace NonresidentAddressRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsNonresident'
+     *   display name: 'IsCurrent'
      */
-    readonly isNonresident: $PropType['boolean'] | undefined;
+    readonly isCurrent: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PrefectureCode'
+     *   display name: 'MunicipalityCode'
      */
-    readonly prefectureCode: $PropType['string'] | undefined;
+    readonly municipalityCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface NonresidentAddressRecord extends $ObjectTypeDefinition {
     strictProps: NonresidentAddressRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'NonresidentAddressRecord';
-    description: 'A record tracking nonresident address declarations, modelled from the nonresident-address BPMN process.';
+    description: 'A record tracking address declarations for nonresident individuals under the My Number platform boundary.';
     displayName: 'Nonresident Address Record';
     icon: {
       type: 'blueprint';
@@ -139,13 +160,13 @@ export interface NonresidentAddressRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      influencedReviews: $ObjectMetadata.Link<DisclosureReview, true>;
+      linkedIdentityRecords: $ObjectMetadata.Link<IdentityProofingRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +175,21 @@ export interface NonresidentAddressRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AddressRecordId'
+       *   display name: 'CanonicalTargetId'
        */
-      addressRecordId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeclaredAddress'
+       */
+      declaredAddress: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +223,27 @@ export interface NonresidentAddressRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsNonresident'
+       *   display name: 'IsCurrent'
        */
-      isNonresident: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCurrent: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PrefectureCode'
+       *   display name: 'MunicipalityCode'
        */
-      prefectureCode: $PropertyDef<'string', 'nullable', 'single'>;
+      municipalityCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

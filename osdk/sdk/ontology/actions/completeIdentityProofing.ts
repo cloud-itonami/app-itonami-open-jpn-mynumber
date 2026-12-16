@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace completeIdentityProofing {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    assuranceLevel: {
+      displayName: 'AssuranceLevel';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -44,25 +56,31 @@ export namespace completeIdentityProofing {
     isVerified: {
       displayName: 'IsVerified';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    proofingId: {
-      displayName: 'ProofingId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
-    };
-    proofingLevel: {
-      displayName: 'ProofingLevel';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     proofingMethod: {
       displayName: 'ProofingMethod';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    proofingTimestamp: {
+      displayName: 'ProofingTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -77,18 +95,16 @@ export namespace completeIdentityProofing {
       nullable: false;
       type: 'string';
     };
-    verifiedAt: {
-      displayName: 'VerifiedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
   };
 
   /**
-   * Marks an identity proofing record as verified and stamps verifiedAt.
+   * Marks an identity proofing record as verified, computing the validation digest and setting the assurance level.
    */
   export interface Params {
+    readonly assuranceLevel: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,25 +115,25 @@ export namespace completeIdentityProofing {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isVerified: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly proofingId: ActionParam.PrimitiveType<'string'>;
-
-    readonly proofingLevel: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly proofingMethod: ActionParam.PrimitiveType<'string'>;
+
+    readonly proofingTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly verifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks an identity proofing record as verified and stamps verifiedAt.
+     * Marks an identity proofing record as verified, computing the validation digest and setting the assurance level.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: completeIdentityProofing.Params,
@@ -132,29 +148,31 @@ export namespace completeIdentityProofing {
 }
 
 /**
- * Marks an identity proofing record as verified and stamps verifiedAt.
+ * Marks an identity proofing record as verified, computing the validation digest and setting the assurance level.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"integer">} assuranceLevel
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"string">} proofingId
- * @param {ActionParam.PrimitiveType<"integer">} proofingLevel
+ * @param {ActionParam.PrimitiveType<"boolean">} isVerified
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} proofingMethod
+ * @param {ActionParam.PrimitiveType<"timestamp">} [proofingTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"timestamp">} [verifiedAt]
  */
 export interface completeIdentityProofing extends ActionDefinition<completeIdentityProofing.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'completeIdentityProofing';
-    description: 'Marks an identity proofing record as verified and stamps verifiedAt.';
+    description: 'Marks an identity proofing record as verified, computing the validation digest and setting the assurance level.';
     displayName: 'Complete Identity Proofing';
     modifiedEntities: {
       IdentityProofingRecord: {
